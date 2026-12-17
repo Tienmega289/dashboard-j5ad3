@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline' blob:; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self' blob: data:; frame-src 'self' blob: data:; child-src 'self' blob: data:; worker-src 'self' blob:; media-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
+<title>Dashboard</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:15px/1.5 "Segoe UI",system-ui,Arial,sans-serif;background:#eef1f5;color:#14263a}
+.wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:16px}
+.box{background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(10,30,50,.15);padding:24px;width:100%;max-width:360px}
+input{width:100%;padding:11px 12px;border:1px solid #cdd5de;border-radius:8px;font:inherit}
+button{width:100%;margin-top:12px;padding:11px;border:0;border-radius:8px;background:#0f2a44;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+button[disabled]{opacity:.7;cursor:progress}.er{color:#c0392b;font-size:13px;min-height:18px;margin-top:8px}
+.gs{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}.gs button{width:180px;height:110px;font-size:26px}
+.bar{position:fixed;top:0;left:0;right:0;height:38px;display:flex;align-items:center;gap:10px;padding:0 10px;background:#0f2a44;z-index:9}
+.bar button{width:auto;margin:0;padding:5px 12px;background:#fff;color:#0f2a44;font-size:13px}.bar span{color:#fff;font-weight:600}
+#fr{position:fixed;top:38px;left:0;width:100%;height:calc(100% - 38px);border:0;background:#fff}
+</style></head><body>
+<div class="wrap" id="w"><form class="box" id="f" autocomplete="off">
+<input type="password" id="pw" placeholder="Mật khẩu / Password" autocomplete="current-password" autofocus>
+<button id="go">Mở / Open</button><div class="er" id="er"></div></form></div>
+<script>
+var C={"s": "2J4dvss31MqM2F9OKclbpQ==", "i": 600000, "r": "8e4999d5d3be42d3.bin"};
+var R=null,U=[];
+function $(i){return document.getElementById(i);}
+function b64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+async function giai(k,buf){var x=new Uint8Array(buf);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:x.slice(0,12)},k,x.slice(12)));}
+async function tai(u,k){var r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return giai(k,await r.arrayBuffer());}
+function txt(u8){return new TextDecoder().decode(u8);}
+$('f').onsubmit=async function(e){e.preventDefault();var b=$('go'),er=$('er'),pw=$('pw');b.disabled=true;er.textContent='đang mở khoá…';
+ try{var k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.value),'PBKDF2',false,['deriveKey']);
+  var k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(C.s),iterations:C.i,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
+  R=JSON.parse(txt(await tai(C.r,k)));pw.value='';chon();}
+ catch(x){pw.value='';b.disabled=false;er.textContent='Sai mật khẩu / Wrong password';}};
+function dong(){var f=$('fr');if(f)f.remove();var bb=$('bar');if(bb)bb.remove();U.forEach(function(u){URL.revokeObjectURL(u);});U=[];window.__KG=null;}
+function chon(){dong();var w=$('w');w.hidden=false;w.innerHTML='';var box=document.createElement('div');box.className='box';
+ var h=document.createElement('p');h.textContent=R.ui.t;box.appendChild(h);var gs=document.createElement('div');gs.className='gs';
+ R.g.forEach(function(g){var b=document.createElement('button');b.textContent=g.n;b.onclick=function(){mo(g,b);};gs.appendChild(b);});
+ box.appendChild(gs);var er=document.createElement('div');er.className='er';er.id='er';box.appendChild(er);w.appendChild(box);}
+async function mo(g,btn){var er=$('er');er.textContent=R.ui.m;btn.disabled=true;
+ try{var raw=b64(g.k),key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);var base=new URL(g.d+'/',location.href).href;
+  var M=JSON.parse(txt(await tai(base+g.m,key)));var a={};Object.keys(M.a).forEach(function(r){a[r]={f:base+M.a[r].f,t:M.a[r].t};});
+  var html=txt(await tai(base+M.p,key));window.__KG={raw:raw,a:a};
+  var url=URL.createObjectURL(new Blob([html],{type:'text/html'}));U.push(url);$('w').hidden=true;
+  var bar=document.createElement('div');bar.className='bar';bar.id='bar';var q=document.createElement('button');q.textContent=R.ui.q;q.onclick=chon;
+  var sp=document.createElement('span');sp.textContent=g.n;bar.appendChild(q);bar.appendChild(sp);document.body.appendChild(bar);
+  var f=document.createElement('iframe');f.id='fr';f.onload=function(){window.__KG=null;};f.src=url;document.body.appendChild(f);}
+ catch(x){btn.disabled=false;er.textContent=R.ui.l;}}
+if(window.top!==window.self||window.opener){document.body.innerHTML='';throw new Error('x');}
+if(!window.crypto||!crypto.subtle){$('er').textContent='HTTPS';}
+</script></body></html>
